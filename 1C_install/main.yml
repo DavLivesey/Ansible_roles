@@ -1,0 +1,175 @@
+---
+# tasks file for 1C_install
+- name: Установка тонкого клиента 1С
+  hosts: all
+
+  tasks:
+    - name: Установка 1С УПО на Altlinux              
+      include_tasks: 
+        file: tasks/upo.yml
+        apply:
+          tags:
+            - upo
+      tags: 
+        - upo
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка 1С УПО на Windows       
+      include_tasks: 
+        file: tasks/win_upo.yml
+        apply:
+          tags: 
+            - upo
+      tags: 
+        - upo
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка 1С ФФ столовая на Altlinux        
+      include_tasks: 
+        file: tasks/upo_stol.yml
+        apply:
+          tags: 
+            - stol
+      tags: 
+        - stol
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка 1С ФФ столовая на Windows       
+      include_tasks: 
+        file: tasks/win_upo_stol.yml
+        apply:
+          tags: 
+            - stol
+      tags: 
+        - stol
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка 1С ФФ СПК  на Altlinux       
+      include_tasks: 
+        file: tasks/upo_spk.yml
+        apply:
+          tags: 
+            - spk
+      tags: 
+        - spk
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка 1С ФФ СПК на Windows       
+      include_tasks: 
+        file: tasks/win_upo_spk.yml
+        apply:
+          tags: 
+            - spk
+      tags: 
+        - spk
+      when: ansible_facts['os_family'] == "Windows"  
+    
+    - name: Установка 1С ФФ кафе на Altlinux 
+      include_tasks: 
+        file: tasks/upo_kafe.yml
+        apply:
+          tags: 
+            - kafe
+      tags: 
+        - kafe
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка 1С ФФ кафе на Windows       
+      include_tasks: 
+        file: tasks/win_upo_kafe.yml
+        apply:
+          tags: 
+            - kafe
+      tags: 
+        - kafe
+      when: ansible_facts['os_family'] == "Windows"
+    
+    
+    - name: Установка 1С БГУ 2.0 на Altlinux       
+      include_tasks: 
+        file: tasks/bgu2.yml
+        apply:
+          tags: 
+            - bgu2
+      tags: 
+        - bgu2
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка 1С БГУ 2.0 на Windows       
+      include_tasks: 
+        file: tasks/win_bgu2.yml
+        apply:
+          tags: 
+            - bgu2
+      tags: 
+        - bgu2
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка 1С Аптека на Windows       
+      include_tasks: 
+        file: tasks/win_apteka.yml
+        apply:
+          tags: 
+            - apteka
+      tags: 
+        - apteka
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка 1С Аптека на Altlinux       
+      include_tasks: 
+        file: tasks/apteka.yml
+        apply:
+          tags: 
+            - apteka
+      tags: 
+        - apteka
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка 1С ЗКГУ на Altlinux        
+      include_tasks: 
+        file: tasks/zkgu.yml
+        apply:
+          tags: 
+            - zkgu
+      tags: 
+        - zkgu
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка 1С ЗКГУ на Windows       
+      include_tasks: 
+        file: tasks/win_zkgu.yml
+        apply:
+          tags: 
+            - zkgu
+      tags: 
+        - zkgu
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка 1С Диетпитание на Altlinux        
+      include_tasks: 
+        file: tasks/dieta.yml
+        apply:
+          tags: 
+          - dieta
+      tags: 
+        - dieta
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка 1С Диетпитание на Windows       
+      include_tasks: 
+        file: tasks/win_dieta.yml
+        apply:
+          tags: 
+            - dieta
+      tags: 
+        - dieta
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Очистка временной директории Windows
+      ansible.windows.win_file:
+        path: "{{ win_tmp_dir }}"
+        state: absent
+      tags:
+        - always
+      when: ansible_facts['os_family'] == "Windows"
+  

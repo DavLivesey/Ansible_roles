@@ -1,0 +1,15 @@
+---
+# vars file for 1C_install
+src_dir: /.../ansible/roles/1C_install/files/ #здесь лежат установщики
+apteka_installer_name: "1c-enterprise-8.3.27.1688-thin-client-8.3.27-1688.x86_64" #Установщик на Altlinux для аптеки
+bgu2_installer_name: "1c-enterprise-8.3.25.1501-thin-client-8.3.25-1501.x86_64"   #Установщик на Altlinux для БГУ 2.0
+dieta_installer_name: "1c-enterprise-8.3.18.1483-thin-client-8.3.18-1483.x86_64"  #Установщик на Altlinux для Диетпитания
+upo_installer_name: "1c-enterprise-8.3.27.1688-thin-client-8.3.27-1688.x86_64"    #Установщик на Altlinux для разных версий Общепита
+zkgu_installer_name: "1c-enterprise-8.3.24.1586-thin-client-8.3.24-1586.x86_64"   #Установщик на Altlinux для ЗКГУ
+win_apteka_installer_name: "1688" #Директория установщика на Windows для Аптеки
+win_bgu2_installer_name: "1501"   #Директория установщика на Windows для БГУ 2.0
+win_zkgu_installer_name: "1586"   #Директория установщика на Windows для ЗКГУ
+win_dieta_installer_name: "1483"  #Директория установщика на Windows для Диетпитания
+win_upo_installer_name: "1688"    #Директория установщика на Windows для Общепита
+win_tmp_dir: C:\ansible_temp\     #Директория временного расположения установщика на удаленном хосте (Windows)
+tmp_dir: "/tmp/"                  #Директория временного расположения установщика на удаленном хосте (AltLinux)

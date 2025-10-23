@@ -1,0 +1,83 @@
+---
+#Установка платформы 1С БГУ 2.0
+- name: Include variables
+  include_vars: 
+    file: {{ VARS_DIR }}
+
+- name: Создание директории для временного хранения
+  win_file:
+    path: "{{ win_tmp_dir }}"
+    state: directory
+
+- name: Копирование установочного файла
+  win_copy:
+    src: "{{ src_dir }}/{{ win_dieta_installer_name }}"
+    dest: "{{ win_tmp_dir }}"
+    remote_src: no
+
+- name: Install MSI package
+  win_shell: |
+    Start-Process msiexec -ArgumentList "/i `"{{ win_tmp_dir }}{{ win_dieta_installer_name }}\{{ win_dieta_installer_name }}.msi`" /quiet /norestart" -Wait
+  args:
+    executable: powershell
+
+- name: Получение списка пользователей компьютера
+  win_shell: |
+        Get-WmiObject -Class Win32_UserProfile | 
+        Where-Object { 
+            $_.LocalPath -like 'C:\Users\*' -and 
+            !$_.Special -and
+            $_.LocalPath -notlike '*Public*' -and
+            $_.LocalPath -notlike '*Default*' -and
+            $_.LocalPath -notlike '*Администратор*'
+        } |
+        Select-Object -ExpandProperty LocalPath
+  register: user_dirs
+
+- name: Создание директории 1CEStart для каждого пользователя
+  win_file:
+    path: '{{ item }}\AppData\Roaming\1C\1CEStart\'
+    state: directory
+  loop: "{{ user_dirs.stdout_lines }}"
+
+- name: Создание записи о базе Диетпитание
+  win_shell: |
+    $filePath = "{{ item }}\AppData\Roaming\1C\1CEStart\ibases.v8i"
+    $newContent = @'
+    [Диетпитание]
+    Connect=Srvr="as-03.blood.local:5641";Ref="dietpin";
+    ID=
+    Folder=/
+    External=0
+    ClientConnectionSpeed=Normal
+    App=Auto
+    WA=1
+    Version=8.3
+    '@
+
+    if (Test-Path $filePath) {
+        # Читаем исходный файл
+        $content = Get-Content $filePath -Raw
+        
+        # Удаляем ТОЛЬКО блок Диетпитание, сохраняя все остальное
+        $pattern = '(\[Диетпитание][^\[]*)'
+        $cleanedContent = $content -replace $pattern, ''
+        
+        # Убираем лишние пустые строки и добавляем новую запись
+        $cleanedContent = $cleanedContent.Trim() -replace "`n`n`n+", "`n`n"
+        $finalContent = $cleanedContent + "`n`n" + $newContent
+    } else {
+        # Файла нет, создаем с новой записью
+        $finalContent = $newContent
+    }
+    
+    # Сохраняем результат
+    Set-Content -Path $filePath -Value $finalContent -Encoding UTF8
+    Write-Output "Запись Диетпитание обновлена, другие записи сохранены"
+  loop: "{{ user_dirs.stdout_lines }}"
+
+- name: Установить атрибут только для чтения
+  win_file:
+    path: "{{ item }}\\AppData\\Roaming\\1C\\1CEStart\\ibases.v8i"
+    attributes: READONLY
+  loop: "{{ user_dirs.stdout_lines }}"

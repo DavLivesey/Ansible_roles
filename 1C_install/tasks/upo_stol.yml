@@ -1,0 +1,65 @@
+---
+#Установка платформы 1С УПО
+- name: Include variables
+  include_vars: 
+    file: {{ VARS_DIR }}
+
+- name: Копирование установщика с контроллера
+  copy:
+    src: "files/{{ upo_installer_name }}.rpm"
+    dest: "{{ tmp_dir }}"
+    mode: "0755"
+
+- name: Проверка наличия 1С  
+  command: rpm -q --qf %{VERSION} {{ upo_installer_name }}
+  register: package_installed   
+  failed_when: false
+  changed_when: package_installed.rc != 0
+
+- name: Установка 1С
+  command: rpm -i {{ tmp_dir }}{{ upo_installer_name }}.rpm
+  when: package_installed.rc !=0
+  become: yes
+  
+- name: Добавление ярлыка 1С_ФФ столовая  для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/1С_ФФ столовая.desktop
+     content: |
+        [Desktop Entry]
+        Comment[ru_RU]=1С_ФФ столовая
+        Comment=1С_ФФ столовая
+        Exec=/opt/1cv8/x86_64/8.3.27.1688/1cv8c ENTERPRISE '{{PATH_TO_YOUR_BASE}}'
+        GenericName[ru_RU]=
+        GenericName=
+        Icon=1cestart-8.3.27-1688
+        MimeType=
+        Name[ru_RU]=1С_ФФ столовая
+        Name=1С_ФФ столовая
+        Path=
+        StartupNotify=true
+        Terminal=false
+        TerminalOptions=
+        Type=Application
+        Version=1.0
+        X-DBUS-ServiceName=
+        X-DBUS-StartupType=
+        X-KDE-SubstituteUID=false
+        X-KDE-Username=
+  become: yes
+  
+- name: Копирование ярлыка 1С_ФФ столовая в общий рабочий стол
+  command: cp /etc/skel/Desktop/1С_ФФ столовая.desktop /usr/share/Desktop/
+  become: yes
+  
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_DIRECTORY_WITH_USERS}}/
+    file_type: directory
+  register: domain_user
+  become: yes
+  
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/1С_ФФ столовая.desktop {{PATH_TO_DIRECTORY_WITH_USERS}}/{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true
+  become: yes
