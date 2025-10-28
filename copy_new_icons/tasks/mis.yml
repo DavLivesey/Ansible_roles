@@ -1,0 +1,36 @@
+---
+# tasks file for copy mis icon
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present    
+
+- name: Добавление ярлыка МИС для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/МИС.desktop
+     content: |
+              [Desktop Entry]
+              Version=1.0
+              Type=Link
+              Name=МИС
+              Comment={{YOUR_URL}}
+              Icon=vcs-added
+              URL={{YOUR_URL}} 
+
+- name: Копирование ярлыка МИС в общий рабочий стол
+  command: cp /etc/skel/Desktop/МИС.desktop /usr/share/Desktop/    
+
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: domain_user
+
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/МИС.desktop {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true

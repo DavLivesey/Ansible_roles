@@ -1,0 +1,76 @@
+---
+# tasks file for copy_new_icons
+- name: Добавление иконок на рабочий стол
+  hosts: all
+  become: yes
+
+  tasks:
+      - name: Консультант+              
+        include_tasks: 
+          file: tasks/consultant.yml
+          apply:
+            tags:
+              - cons
+        tags: 
+          - cons
+        when: ansible_facts['os_family'] == "Altlinux"
+      
+      - name: Махаон              
+        include_tasks: 
+          file: tasks/mahaon.yml
+          apply:
+            tags:
+              - mahaon
+        tags: 
+          - mahaon
+        when: ansible_facts['os_family'] == "Altlinux"
+      
+      - name: МИС              
+        include_tasks: 
+          file: tasks/mis.yml
+          apply:
+            tags:
+              - mis
+        tags: 
+          - mis
+        when: ansible_facts['os_family'] == "Altlinux"
+      
+      - name: РИС              
+        include_tasks: 
+          file: tasks/ris.yml
+          apply:
+            tags:
+              - ris
+        tags: 
+          - ris
+        when: ansible_facts['os_family'] == "Altlinux"
+      
+      - name: Электронная очередь              
+        include_tasks: 
+          file: tasks/eq.yml
+          apply:
+            tags:
+              - eq
+        tags: 
+          - eq
+        when: ansible_facts['os_family'] == "Altlinux"
+
+      - name: Макс              
+        include_tasks: 
+          file: tasks/max.yml
+          apply:
+            tags:
+              - max
+        tags: 
+          - max
+        when: ansible_facts['os_family'] == "Altlinux"
+      
+      - name: СЭД              
+        include_tasks: 
+          file: tasks/sed.yml
+          apply:
+            tags:
+              - sed
+        tags: 
+          - sed
+        when: ansible_facts['os_family'] == "Altlinux"

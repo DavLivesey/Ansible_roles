@@ -1,0 +1,45 @@
+---
+# tasks file for copy ris icon
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present    
+
+- name: Создание директории для иконок
+  file:
+    path: {{PATH_TO_ICONS_DIR}}
+    state: directory
+    mode: 777  
+
+- name: Копирование иконки РИС на машину
+  copy:
+    dest: "{{ icon_path }}"
+    src: "{{ src_dir }}RIS.ico"  
+
+- name: Добавление ярлыка РИС для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/РИС.desktop
+     content: |
+              [Desktop Entry]
+              Icon={{PATH_TO_ICONS_DIR}}RIS.ico
+              Name=РИС
+              Type=Link
+              URL[$e]={{YOUR_URL}}  
+
+- name: Копирование ярлыка РИС в общий рабочий стол
+  command: cp /etc/skel/Desktop/РИС.desktop /usr/share/Desktop/    
+
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: domain_user
+
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/РИС.desktop {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true  

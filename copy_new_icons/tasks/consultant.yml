@@ -1,0 +1,48 @@
+---
+# tasks file for consultant_plus
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present    
+
+- name: Создание директории для иконок
+  file:
+    path: {{PATH_TO_ICONS_DIR}}
+    state: directory
+    mode: 777  
+
+- name: Копирование иконки Консультант на машину
+  copy:
+    dest: "{{PATH_TO_ICONS_DIR}}Consult.ico"
+    src: "{{PATH_TO_ANSIBLE }}roles/consultant_plus/files/Consult.ico"   
+
+- name: Create desktop_file for new users
+  copy:
+    dest: /etc/skel/Desktop/Консультант+.desktop
+    content: "[Desktop Entry]
+              Icon={{PATH_TO_ICONS_DIR}}Consult.ico
+              Name[ru_RU]=Консультант+
+              Name=Консультант+
+              Type=Link
+              URL[$e]={{YOUR_URL}}"
+    mode: a+x
+
+- name: Copy desktop_file for active users
+  command: cp /etc/skel/Desktop/Консультант+.desktop /usr/share/Desktop
+
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: var
+
+- name: копирование по всем домашним директориям
+  copy:
+    src: "{{ src_dir }}Консультант+.desktop"
+    dest: {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ var | json_query('files[*].pw_name') }}"
+

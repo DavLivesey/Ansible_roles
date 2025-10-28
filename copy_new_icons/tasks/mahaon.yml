@@ -1,0 +1,35 @@
+---
+# tasks file for copy mahaon icon
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present
+
+- name: Добавление ярлыка Махаон для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/Махаон.desktop
+     content: |
+              [Desktop Entry]
+              Icon=freemind
+              Name[ru_RU]=Махаон
+              Name=Махаон
+              Type=Link
+              URL[$e]={{YOUR_URL}}
+
+- name: Копирование ярлыка Махаон в общий рабочий стол
+  command: cp /etc/skel/Desktop/Махаон.desktop /usr/share/Desktop/
+
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: domain_user
+
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/Махаон.desktop {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true

@@ -1,0 +1,35 @@
+---
+# tasks file for copy eq icon
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present
+
+- name: Добавление ярлыка электронной очереди для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/Электронная очередь.desktop
+     content: |
+              [Desktop Entry]
+              Icon=logisim
+              Name[ru_RU]=Электронная очередь
+              Name=Электронная очередь
+              Type=Link
+              URL[$e]={{YOUR_URL}} 
+
+- name: Копирование ярлыка Электронная очередь в общий рабочий стол
+  command: cp /etc/skel/Desktop/Электронная\ очередь.desktop /usr/share/Desktop/    
+
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: domain_user
+
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/Электронная\ очередь.desktop {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true

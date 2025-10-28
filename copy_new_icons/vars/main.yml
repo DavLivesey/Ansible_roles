@@ -1,0 +1,4 @@
+---
+# vars file for copy_new_icons
+src_dir: {{PATH_TO_ANSIBLE}}/roles/copy_new_icons/files/                                   #Откуда брать ярлыки
+icon_path: {{PATH_TO_ICONS_DIR}}                                                             #Директория хранения иконок на ОС AltLinux

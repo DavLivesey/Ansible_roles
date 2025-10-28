@@ -1,0 +1,47 @@
+---
+# tasks file for copy sed icon
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE }}roles/copy_new_icons/vars/main.yml
+
+- name: Установка пакета shared-desktop-icons
+  package:
+    name: shared-desktop-icons
+    state: present
+    
+- name: Создание директории для иконок
+  file:
+    path: {{PATH_TO_ICONS_DIR}}
+    state: directory
+    mode: 777
+  
+- name: Копирование иконки СЭД на машину
+  copy:
+    dest: "{{ icon_path }}"
+    src: "{{ src_dir }}SED.ico"
+  
+- name: Добавление ярлыка СЭД для новых пользователей
+  copy:
+     dest: /etc/skel/Desktop/СЭД.desktop
+     content: "[Desktop Entry]\n
+               Version=1.0\n
+               Type=Link\n
+               Name=СЭД\n
+               Comment=\n
+               Icon={{PATH_TO_ICONS_DIR}}SED.ico\n
+               URL={{YOUR_URL}}"
+  
+- name: Копирование ярлыка СЭД в общий рабочий стол
+  command: cp /etc/skel/Desktop/СЭД.desktop /usr/share/Desktop/
+    
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_HOME_DIR}}
+    file_type: directory
+  register: domain_user
+
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/СЭД.desktop {{PATH_TO_HOME_DIR}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true
+
