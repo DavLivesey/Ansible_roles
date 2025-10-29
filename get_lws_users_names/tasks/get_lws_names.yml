@@ -1,0 +1,36 @@
+---
+# tasks file for get_lws_users_names
+
+- name: get_lws_users_names
+  hosts: all
+  vars:
+    output_file: "{{PATH_TO_ANSIBLE_ROLE}}/files/domain_users_last.xlsx"
+    data:
+      host: "{{ inventory_hostname }}"
+      users: "{{ unique_domain_users }}"
+
+  tasks:
+    - name: Get_last_user_on_lws
+      shell: last -w | gawk '{if ($2 == "tty1") {print $1}}' | uniq | head -n 1
+      register: command_result
+    
+    - name: Проверить результаты выполнения команды
+      debug:
+        var: command_result
+
+
+    - name: Собрать все результаты в один файл
+      delegate_to: localhost
+      copy:
+        content: |
+          {% for host in ansible_play_hosts %}
+          {{ host }}:{{ hostvars[host].command_result.stdout_lines | join('\n') }}
+          {% endfor %}
+        dest: "{{DEST_PATH}}/all_hosts_logins.txt"
+        mode: 0644
+        backup: yes
+        force: yes
+      when: command_result.stdout_lines | length > 0
+
+    
+
