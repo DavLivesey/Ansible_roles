@@ -1,0 +1,58 @@
+---
+# tasks file for Lab_Force
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE_ROLE}}vars/main.yml
+
+- name: Копирование установщика с контроллера
+  copy:
+    src: "files/{{ common_installer_name }}.rpm"
+    dest: "{{ tmp_dir }}"
+    mode: "0755"
+
+- name: Проверка наличия нужной версии 1С 
+  command: rpm -q --qf %{VERSION} {{ common_installer_name }}
+  register: package_installed   
+  failed_when: false
+  changed_when: package_installed.rc != 0
+
+- name: Установка 1С
+  command: rpm -i {{ tmp_dir }}{{ common_installer_name }}.rpm
+  when: package_installed.rc !=0
+  ignore_errors: yes
+  become: yes
+
+- name: Создание директории для иконок
+  file:
+    path: {{ICONS_PATH}}
+    state: directory
+    mode: 0777
+  become: yes
+
+- name: Копирование иконки для ярлыка
+  copy:
+    src: "{{ src_dir }}/ico/LF_PAO.ico"
+    dest: "{{ icon_path }}/LF_PAO.ico"
+  
+- name: Добавление ярлыка LF_PAO для новых пользователей
+  copy:
+    src: "{{ src_dir }}/Linux_LF/LF_PAO.desktop"
+    dest: /etc/skel/Desktop/LF_PAO.desktop
+  become: yes
+  
+- name: Копирование ярлыка LF_PAO в общий рабочий стол
+  command: cp /etc/skel/Desktop/LF_PAO.desktop /usr/share/Desktop/
+  become: yes
+  
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_USERS'_DIRECTORY}}
+    file_type: directory
+  register: domain_user
+  become: yes
+  
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/LF_PAO.desktop {{PATH_TO_USERS'_DIRECTORY}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true
+  become: yes

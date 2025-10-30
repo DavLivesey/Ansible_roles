@@ -1,0 +1,94 @@
+---
+# tasks file for 1C_install
+- name: Установка платформа Лабфорс
+  hosts: all
+
+  tasks:
+    - name: Установка Лабфорс Генетика Altlinux              
+      include_tasks: 
+        file: tasks/mgi.yml
+        apply:
+          tags:
+            - mgi
+      tags: 
+        - mgi
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка Лабфорс Генетика на Windows       
+      include_tasks: 
+        file: tasks/win_mgi.yml
+        apply:
+          tags: 
+            - mgi
+      tags: 
+        - mgi
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка Лабфорс Патанатомия на Altlinux        
+      include_tasks: 
+        file: tasks/pao.yml
+        apply:
+          tags: 
+            - pao
+      tags: 
+        - pao
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка Лабфорс Патанатомия на Windows       
+      include_tasks: 
+        file: tasks/win_pao.yml
+        apply:
+          tags: 
+            - pao
+      tags: 
+        - pao
+      when: ansible_facts['os_family'] == "Windows"
+    
+    - name: Установка Лабфорс Микробиология  на Altlinux       
+      include_tasks: 
+        file: tasks/mbl.yml
+        apply:
+          tags: 
+            - mbl
+      tags: 
+        - mbl
+      when: ansible_facts['os_family'] == "Altlinux"
+
+    - name: Установка Лабфорс Микробиология на Windows       
+      include_tasks: 
+        file: tasks/win_mbl.yml
+        apply:
+          tags: 
+            - mbl
+      tags: 
+        - mbl
+      when: ansible_facts['os_family'] == "Windows"  
+    
+    - name: Установка Лабфорс КДЛ на Altlinux 
+      include_tasks: 
+        file: tasks/kdl.yml
+        apply:
+          tags: 
+            - kdl
+      tags: 
+        - kdl
+      when: ansible_facts['os_family'] == "Altlinux"
+    
+    - name: Установка Лабфорс КДЛ на Windows       
+      include_tasks: 
+        file: tasks/win_kdl.yml
+        apply:
+          tags: 
+            - kdl
+      tags: 
+        - kdl
+      when: ansible_facts['os_family'] == "Windows"
+
+    - name: Очистка временной директории
+      ansible.windows.win_file:
+        path: "{{ win_tmp_dir }}"
+        state: absent
+      tags:
+        - always
+      when: ansible_facts['os_family'] == "Windows"
+  

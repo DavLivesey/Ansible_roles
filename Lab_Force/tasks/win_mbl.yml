@@ -1,0 +1,50 @@
+---
+#tasks file for Lab_Force
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE_ROLE}}/vars/main.yml
+
+- name: Создание директории для временного хранения
+  win_file:
+    path: "{{ win_tmp_dir }}"
+    state: directory
+
+- name: Копирование установочного файла
+  win_copy:
+    src: "{{ src_dir }}/{{ win_mbl_installer_name }}"
+    dest: "{{ win_tmp_dir }}"
+    remote_src: no
+
+- name: Копирование иконки LF_MBL
+  win_copy:
+    src: "{{ src_dir }}/ico/LF_MBL.ico"
+    dest: "{{ win_icon_path }}"
+    remote_src: no
+
+- name: Install MSI package
+  win_shell: |
+    Start-Process msiexec -ArgumentList "/i `"{{ win_tmp_dir }}/{{ win_mbl_installer_name }}/{{ win_mbl_installer_name }}.msi`" /quiet /norestart" -Wait
+  args:
+    executable: powershell
+
+- name: Получение списка пользователей компьютера
+  win_shell: |
+        Get-WmiObject -Class Win32_UserProfile | 
+        Where-Object { 
+            $_.LocalPath -like 'C:\Users\*' -and 
+            !$_.Special -and
+            $_.LocalPath -notlike '*Public*' -and
+            $_.LocalPath -notlike '*Default*' -and
+            $_.LocalPath -notlike '*Администратор*'
+        } |
+        Select-Object -ExpandProperty LocalPath
+  register: user_dirs
+
+- name: Создание ярлыков для всех пользователей
+  win_copy:
+    src: "{{ src_dir }}/Windows_LF/LF_MBL.lnk"
+    dest: "{{ item }}\\Desktop\\"
+    remote_src: no
+  loop: "{{ user_dirs.stdout_lines }}"
+  when: user_dirs.stdout_lines is defined
+

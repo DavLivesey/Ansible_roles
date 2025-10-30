@@ -1,0 +1,19 @@
+[Desktop Entry]
+Comment[ru_RU]=
+Comment=
+Exec=
+GenericName[ru_RU]=
+GenericName=
+Icon=/opt/icons/LF_PAO.ico
+MimeType=
+Name[ru_RU]=2025_LF_PAO
+Name=2025_LF_PAO
+Path=
+StartupNotify=true
+Terminal=false
+TerminalOptions=
+Type=Application
+X-DBUS-ServiceName=
+X-DBUS-StartupType=
+X-KDE-SubstituteUID=false
+X-KDE-Username=

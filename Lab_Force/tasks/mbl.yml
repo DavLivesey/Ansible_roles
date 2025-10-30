@@ -1,0 +1,58 @@
+---
+# tasks file for Lab_Force
+- name: Include variables
+  include_vars: 
+    file: {{PATH_TO_ANSIBLE_ROLE}}vars/main.yml
+
+- name: Копирование установщика с контроллера
+  copy:
+    src: "files/{{ mbl_installer_name }}.rpm"
+    dest: "{{ tmp_dir }}"
+    mode: "0755"
+
+- name: Проверка наличия нужной версии 1С 
+  command: rpm -q --qf %{VERSION} {{ mbl_installer_name }}
+  register: package_installed   
+  failed_when: false
+  changed_when: package_installed.rc != 0
+
+- name: Установка 1С
+  command: rpm -i {{ tmp_dir }}{{ mbl_installer_name }}.rpm
+  when: package_installed.rc !=0
+  ignore_errors: yes
+  become: yes
+
+- name: Создание директории для иконок
+  file:
+    path: {{ICONS_PATH}}
+    state: directory
+    mode: 0777
+  become: yes
+  
+- name: Копирование иконки для ярлыка
+  copy:
+    src: "{{ src_dir }}/ico/LF_MBL.ico"
+    dest: "{{ icon_path }}/LF_MBL.ico"
+  
+- name: Добавление ярлыка LF_MBL для новых пользователей
+  copy:
+    src: "{{ src_dir }}/Linux_LF/LF_MBL.desktop"
+    dest: /etc/skel/Desktop/LF_MBL.desktop
+  become: yes
+  
+- name: Копирование ярлыка LF_MBL в общий рабочий стол
+  command: cp /etc/skel/Desktop/LF_MBL.desktop /usr/share/Desktop/
+  become: yes
+  
+- name: Получение списка текущих пользователей
+  find:
+    path: {{PATH_TO_USERS'_DIRECTORY}}
+    file_type: directory
+  register: domain_user
+  become: yes
+  
+- name: Копирование по всем домашним директориям
+  command: cp /etc/skel/Desktop/LF_MBL.desktop {{PATH_TO_USERS'_DIRECTORY}}{{ item }}/Desktop/
+  loop:  "{{ domain_user | json_query('files[*].pw_name') }}"
+  ignore_errors: true
+  become: yes

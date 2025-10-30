@@ -1,0 +1,11 @@
+---
+# vars file for Lab_Force
+src_dir: src_dir                                                                  #здесь лежат установщики
+mbl_installer_name: "mbl_installer_name"                                          #Установщик на Altlinux для MBL (генетики)
+common_installer_name: "common_installer_name"                                    #Установщик на Altlinux общий
+win_mbl_installer_name: "win_mbl_installer_name"                                  #Директория установщика на Windows для MBL (генетики)
+win_common_installer_name: "win_common_installer_name"                            #Директория установщика на Windows общий
+win_tmp_dir: "WIN_TMP_DIR"                                                        #Директория временного расположения установщика на удаленном хосте (Windows)
+tmp_dir: "TMP_DIR"                                                                #Директория временного расположения установщика на удаленном хосте (AltLinux)
+win_icon_path: "WIN_ICON_PATH"                                                    #Директория хранения иконок на ОС Windows
+icon_path: "ICON_PATH"                                                            #Директория хранения иконок на ОС AltLinux
